@@ -433,11 +433,13 @@ function workMinutes(startTime, endTime) {
   return t;
 }
 function billedMinutes(totalMin, breakMin) {
+  // 稼働時間から休憩を引いた実働分をそのまま請求（分単位）
   var actual = totalMin - breakMin;
   if (actual <= 0) return 0;
-  return Math.floor(actual / 30) * 30;
+  return actual;
 }
 function billedAmount(billedMin, hourlyRate) {
+  // 時給 ÷ 60 × 請求分 → 円未満は切り上げ
   return Math.ceil((billedMin / 60) * hourlyRate);
 }
 
@@ -856,7 +858,7 @@ function makeTimeField(label, key, emoji) {
     if (acBillingType === 'daily') {
       c.appendChild(el('div', 'hint-sm', '※ ' + (acClient.clientName ? acClient.clientName + ': ' : '') + '日額¥' + fmtNum(acClient.dailyRate || 0)));
     } else {
-      c.appendChild(el('div', 'hint-sm', '※ ' + (acClient.clientName ? acClient.clientName + ': ' : '') + '時給¥' + fmtNum(acClient.hourlyRate || 3000) + '・休憩' + (acClient.breakMin || 60) + '分・30分丸めで計算'));
+      c.appendChild(el('div', 'hint-sm', '※ ' + (acClient.clientName ? acClient.clientName + ': ' : '') + '時給¥' + fmtNum(acClient.hourlyRate || 3000) + '・休憩' + (acClient.breakMin || 60) + '分・分単位で計算'));
     }
   }
 
@@ -1245,7 +1247,7 @@ function buildInvoice(c) {
         var brkW = el('div'); brkW.style.marginTop = '8px';
         brkW.appendChild(field('休憩時間（分）', mkInp('number', clientForm.breakMin, '例: 60', function(v) { clientForm.breakMin = v; })));
         cf.appendChild(brkW);
-        cf.appendChild(el('div', 'hint-sm', '※ 稼働時間から休憩を引き、30分単位に丸めて計算'));
+        cf.appendChild(el('div', 'hint-sm', '※ 稼働時間から休憩を引き、分単位で計算'));
       } else if (clientForm.billingType === 'daily') {
         cf.appendChild(field('日額（円）', mkInp('number', clientForm.dailyRate, '例: 15000', function(v) { clientForm.dailyRate = v; })));
         cf.appendChild(el('div', 'hint-sm', '※ 1日あたりの固定金額'));
